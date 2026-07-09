@@ -3,3 +3,6 @@
 
 # Homebrew bundle lockfile (regenerated per machine)
 Brewfile.lock.json
+
+# Claude Code local settings
+.claude/
