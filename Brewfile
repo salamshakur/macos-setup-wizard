@@ -14,7 +14,6 @@ tap "hamed-elfayome/claude-usage", trusted: true
 brew "mas"    # Mac App Store CLI — drives the `mas` entries at the bottom
 brew "htop"   # process monitor
 brew "node"   # REQUIRED: the Claude MCP servers run via `npx`
-brew "gh"     # GitHub CLI — used to push this repo to GitHub
 
 # ---- Applications (casks) ---------------------------------------------------
 cask "1password"
