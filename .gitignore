@@ -1,0 +1,5 @@
+# macOS
+.DS_Store
+
+# Homebrew bundle lockfile (regenerated per machine)
+Brewfile.lock.json
