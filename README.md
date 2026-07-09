@@ -61,11 +61,3 @@ Everything else is automatic.
 
 - **App:** add a `brew "..."` or `cask "..."` line to the `Brewfile`.
 - **MCP:** add an `add_mcp <name> npx <package>` line in Phase 5 of `setup.sh`.
-
-## Pushing updates to GitHub
-
-```bash
-git add -A
-git commit -m "Update setup"
-git push
-```
