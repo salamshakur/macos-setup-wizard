@@ -13,6 +13,7 @@ tap "hamed-elfayome/claude-usage", trusted: true
 # ---- CLI tools --------------------------------------------------------------
 brew "mas"    # Mac App Store CLI — drives the `mas` entries at the bottom
 brew "htop"   # process monitor
+brew "gh"     # GitHub CLI — used by Claude Code for repos, PRs & issues
 brew "node"   # REQUIRED: the Claude MCP servers run via `npx`
 
 # ---- Applications (casks) ---------------------------------------------------

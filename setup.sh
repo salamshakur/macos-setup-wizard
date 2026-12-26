@@ -4,10 +4,11 @@
 #
 # Just run:   ./setup.sh
 #
-# It runs every automatable step back-to-back and PAUSES only at the two points
+# It runs every automatable step back-to-back and PAUSES only at the points
 # that genuinely need a human:
-#   1. Logging into the Claude Code CLI (browser sign-in)         -> Phase 4
-#   2. Granting node/claude permissions in System Settings        -> Phase 6
+#   1. Signing into the App Store                                 -> Phase 1
+#   2. Logging into GitHub and the Claude Code CLI (browser)      -> Phase 4
+#   3. Granting node/claude permissions in System Settings        -> Phase 6
 #
 # The script is idempotent: safe to re-run. Finished steps are skipped.
 # =============================================================================
@@ -109,9 +110,24 @@ else
 fi
 
 # =============================================================================
-# Phase 4 — Claude Code CLI login  (INTERACTIVE CHECKPOINT)
+# Phase 4 — GitHub + Claude Code CLI logins  (INTERACTIVE CHECKPOINT)
 # =============================================================================
-step "Phase 4/7 — Claude Code CLI login"
+step "Phase 4/7 — GitHub & Claude Code CLI logins"
+
+if ! command -v gh >/dev/null 2>&1; then
+  warn "The 'gh' CLI isn't on PATH — re-run this script to retry installing it."
+elif gh auth status --hostname github.com >/dev/null 2>&1; then
+  ok "GitHub CLI already logged in"
+elif ask "Log into GitHub now? (opens your browser)"; then
+  # ssh: git pushes/pulls use your SSH key; gh offers to create/upload one.
+  if gh auth login --hostname github.com --git-protocol ssh --web; then
+    ok "GitHub CLI logged in"
+  else
+    warn "GitHub login didn't finish. Run 'gh auth login' later."
+  fi
+else
+  info "Skipped. Run 'gh auth login' whenever you're ready."
+fi
 
 if ! command -v claude >/dev/null 2>&1; then
   # The cask symlinks `claude` into the brew prefix; re-source just in case.
@@ -153,6 +169,22 @@ add_mcp() {
   fi
 }
 
+# add_http_mcp <name> <url>   — for hosted (remote) servers; nothing runs locally.
+add_http_mcp() {
+  local name="$1" url="$2"
+  if ! command -v claude >/dev/null 2>&1; then
+    warn "Skipping MCP '$name' — claude CLI unavailable."; return
+  fi
+  if claude mcp list 2>/dev/null | grep -qi -- "$name"; then
+    ok "MCP '$name' already registered"; return
+  fi
+  if claude mcp add --transport http -s user "$name" "$url" >/dev/null 2>&1; then
+    ok "Added MCP '$name'"
+  else
+    warn "Could not add MCP '$name' (is the CLI logged in?)"
+  fi
+}
+
 # -s user makes these available in EVERY folder, not just this one.
 add_mcp apple-notes    npx @griches/apple-notes-mcp
 add_mcp apple-messages npx @griches/apple-messages-mcp
@@ -162,6 +194,10 @@ add_mcp apple-calendar npx @griches/apple-calendar-mcp
 add_mcp apple-maps     npx @griches/apple-maps-mcp
 add_mcp apple-mail     npx @griches/apple-mail-mcp
 add_mcp playwright     npx @playwright/mcp@latest
+
+# Hosted servers: these sign in through the browser, so no API token is stored.
+add_http_mcp digitalocean https://mcp.digitalocean.com/mcp
+info "DigitalOcean needs a one-time sign-in: run 'claude', type /mcp, pick digitalocean."
 
 # =============================================================================
 # Phase 6 — System permissions  (MANUAL CHECKPOINT)
