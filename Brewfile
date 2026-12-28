@@ -30,6 +30,7 @@ cask "cursor"
 cask "whatsapp"           # cask is actively maintained and works (verified 2026)
 cask "zoom"
 cask "craft"
+cask "cyberduck"          # SFTP client with drag-and-drop
 cask "docker-desktop"
 cask "gfxcardstatus"      # Intel-only GPU switcher; harmless/idle on Apple Silicon
 cask "qbittorrent"
